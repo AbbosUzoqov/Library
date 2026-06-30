@@ -1,14 +1,27 @@
 version: '3.8'
 
 services:
-  app:
-    build: .
-    container_name: book_app
+  backend:
+    build: ./backend
+    container_name: book_backend
     ports:
       - "8000:8000"
     volumes:
-      - ./data:/app/data 
-      - ./:/app          
+      - ./backend/data:/app/data
     environment:
       - PYTHONUNBUFFERED=1
     restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: book_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules

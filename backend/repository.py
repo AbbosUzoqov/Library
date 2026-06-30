@@ -22,7 +22,7 @@ class BooksRepository:
     return books_model
   
   @classmethod
-  async def get_one_book(cls, book_id: SBook, session: AsyncSession):
+  async def get_one_book(cls, book_id: int, session: AsyncSession):
     query = select(BooksModel).where(BooksModel.id == book_id)
     result = await session.execute(query)
     books_model = result.scalar_one_or_none()
@@ -49,13 +49,12 @@ class BooksRepository:
       .where(BooksModel.id == book_id)
     )
     result = await session.execute(query)
-    exists = result.scalar_one_or_none() is not None
+    book = result.scalar_one_or_none()
 
-    if not exists:
-      return None
+    if not book:
+      return False
 
-    delete_query = delete(BooksModel).where(BooksModel.id == book_id)
-    await session.execute(delete_query)
+    await session.delete(book)
     await session.commit()
     return True
 
